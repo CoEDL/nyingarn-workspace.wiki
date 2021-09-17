@@ -10,4 +10,4 @@ Welcome to the nyingarn-workspace wiki!
 ## For production deployments
 
 * [Building the production containers](wiki/Building-production-containers)
-* [Setting up a production deployment](wiki/)
+* [Setting up a production deployment](wiki/Setting-up-a-production-deployment)

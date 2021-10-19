@@ -21,8 +21,9 @@
 Example configuration referenced in this document is @
 [https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
 
-Architecture Schematic:
+# Architecture Schematic
 
+[[https://github.com/CoEDL/nyingarn-workspace/blob/master/production/Nyingarn%20architecture.jpg|alt=architecture schematic]]
 
 
 

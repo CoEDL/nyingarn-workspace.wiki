@@ -9,7 +9,11 @@
 - [Set up the application config file](#set-up-the-application-config-file)
 - [Set up minio service accounts](#set-up-minio-service-accounts)
 - [Manage the service](#manage-the-service)
--
+
+Example configuration referenced in this document is @ [https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
+
+Architecture Schematic:
+
 
 # Define a name
 
@@ -56,16 +60,7 @@ Set up DNS records for:
 -   s3.{SERVICE DOMAIN NAME}
 -   s3-console.{SERVICE DOMAIN NAME}
 -   tus.{SERVICE DOMAIN NAME}
-
-# Setup the docker configuration
-
--   Copy the production folder to your server
--   adjust the endpoint names in the `nginx-*` files to match the names you defined above.
--   setup up the required variables - look for `{SET THIS...}`
-    -   Set a password on the db container
-    -   Set that same password on the API container at DB_PASSWORD
-    -   Set a root password on the minio container
-    -   Update the hostname in MINIO_BROWSER_REDIRECT_URL on the minio container
+-   describo.{SERVICE DOMAIN NAME}
 
 # Get the required SSL certificates from letsencrypt
 
@@ -91,29 +86,84 @@ Generate Diffie-Hellman params for nginx in the docker folder with the rest of t
 > openssl dhparam -out dhparam.pem 2048
 ```
 
+# Setup the docker configuration
+
+-   Copy the production folder to your server
+-   adjust the endpoint names in the `*nginx*` files to match the names you defined above.
+-   setup up the required variables - create the .env file and update the service configuration files
+
+## Create the .env and configuration files
+
+Copy env to `.env` and edit the variables. Whilst you're at it you can edit the configuration files
+described in the next section.
+
+### Describo configuration
+
+Describo specific configuration is in `configuration-describo.json`
+
+### Workspace configuration
+
+Workspace specific configuration is in `configuration-nyingarn.json`
+
+### Environment configuration
+
+In order to run the environment some configuration is needed as environment variables in the docker
+compose files. This configuration is kept in the filei `.env` in this directory.
+
+Docker compose automatically looks for this file when starting up services and joins in the content.
+Specifically, database credentials are found in the file. Though some information is found in there
+and the service specific configurations identified above.
+
+(Think of it like this: the describo and workspace api applications will read a JSON configuration
+at startup to configure themselves. Other services like the tus upload endpoint are thirs party
+services that are configured via env variables. Hence why some configuration is in .env and the
+service specific configuration files).
 # Set up the application config file
 
 -   Copy `configuration/example-configuration.json` to the docker folder
 -   name as `configuration.json`
 -   revise the content with the information above.
 
-# Set up minio service accounts
+# First time setup
+
+You'll notice there are 3 docker compose files. The file `docker-compose-01-base-services.yml` starts up the database and minio containers. When setting up the environment for the first time, run this compose file manually to start those services then do the following:
+
+## Set up postgres DB's
+
+Exec into the db container and connect to the postgres service to setup the required databases.
+
+```
+> docker exec it ${container id} bash
+> psql postgres
+$ create database nyingarn;
+$ create database describo;
+>
+```
+
+The postgres user is root and the password will be whatever you set in the .env file.
+
+## Set up minio service accounts
 
 In order for tus to talk to minio you need to create service accounts. To do this:
 
--   Start the environment with `docker-compose up`
--   Log in to minio @ `https://s3-console.{SERVICE DOMAIN NAME}`
+-   Log in to minio @ http://{fqdn:10001}
 -   `Create Service Account` on the Service Accounts tab
 -   Note the `Access Key` and `Secret Key` in the docker compose file on the tus container at
-    `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` respectively.
--   Stop and restart the service. As these are environment variables you need to do this for the tus
-    container to see them. This is also required if you ever change these credentials.
+    `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` respectively. Set them in the .env file.
 
-# Manage the service
-
-Assuming you re-name `docker-compose.production.yml` to `docker-compose.yml` you can then use normal
-compose commands to manage the environment.
+# Starting the environment
 
 ```
-> docker-compose up -d
+./workspace-init.sh start
 ```
+
+Starts the base services, describo and then the workspace. The workspace provides the edge nginx server with all of the domain proxy endpoints.
+
+# Stopping the environment
+
+./workspace-init.sh stop
+
+# Restarting the environment
+
+./workspace-init.sh restart
+

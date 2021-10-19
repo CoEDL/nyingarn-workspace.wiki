@@ -3,17 +3,25 @@
   - [AAF Authentication](#aaf-authentication)
   - [Google Authentication](#google-authentication)
 - [Set up your DNS names](#set-up-your-dns-names)
-- [Setup the docker configuration](#setup-the-docker-configuration)
 - [Get the required SSL certificates from letsencrypt](#get-the-required-ssl-certificates-from-letsencrypt)
 - [Generate dhparams.pem for nginx](#generate-dhparamspem-for-nginx)
-- [Set up the application config file](#set-up-the-application-config-file)
-- [Set up minio service accounts](#set-up-minio-service-accounts)
-- [Manage the service](#manage-the-service)
+- [Setup the docker configuration](#setup-the-docker-configuration)
+  - [Create the .env and configuration files](#create-the-env-and-configuration-files)
+  - [Describo configuration](#describo-configuration)
+  - [Workspace configuration](#workspace-configuration)
+  - [Environment configuration](#environment-configuration)
+- [First time setup](#first-time-setup)
+  - [Set up postgres DB's](#set-up-postgres-dbs)
+  - [Set up minio service accounts](#set-up-minio-service-accounts)
+- [Starting the environment](#starting-the-environment)
+- [Stopping the environment](#stopping-the-environment)
+- [Restarting the environment](#restarting-the-environment)
+- [Scaling out the service with kubernetes](#scaling-out-the-service-with-kubernetes)
 
-Example configuration referenced in this document is @ [https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
+Example configuration referenced in this document is @
+[https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
 
 Architecture Schematic:
-
 
 # Define a name
 
@@ -76,6 +84,7 @@ Be sure to replace:
 >  \sudo certbot certonly --standalone --agree-tos -m {your email} --config-dir {folder} -n -d s3.{SERVICE DOMAIN NAME}
 >  \sudo certbot certonly --standalone --agree-tos -m {your email} --config-dir {folder} -n -d s3-console.{SERVICE DOMAIN NAME}
 >  \sudo certbot certonly --standalone --agree-tos -m {your email} --config-dir {folder} -n -d tus.{SERVICE DOMAIN NAME}
+>  \sudo certbot certonly --standalone --agree-tos -m {your email} --config-dir {folder} -n -d describo.{SERVICE DOMAIN NAME}
 ```
 
 # Generate dhparams.pem for nginx
@@ -90,22 +99,23 @@ Generate Diffie-Hellman params for nginx in the docker folder with the rest of t
 
 -   Copy the production folder to your server
 -   adjust the endpoint names in the `*nginx*` files to match the names you defined above.
--   setup up the required variables - create the .env file and update the service configuration files
+-   setup up the required variables - create the .env file and update the service configuration
+    files
 
 ## Create the .env and configuration files
 
 Copy env to `.env` and edit the variables. Whilst you're at it you can edit the configuration files
 described in the next section.
 
-### Describo configuration
+## Describo configuration
 
 Describo specific configuration is in `configuration-describo.json`
 
-### Workspace configuration
+## Workspace configuration
 
 Workspace specific configuration is in `configuration-nyingarn.json`
 
-### Environment configuration
+## Environment configuration
 
 In order to run the environment some configuration is needed as environment variables in the docker
 compose files. This configuration is kept in the filei `.env` in this directory.
@@ -118,15 +128,12 @@ and the service specific configurations identified above.
 at startup to configure themselves. Other services like the tus upload endpoint are thirs party
 services that are configured via env variables. Hence why some configuration is in .env and the
 service specific configuration files).
-# Set up the application config file
-
--   Copy `configuration/example-configuration.json` to the docker folder
--   name as `configuration.json`
--   revise the content with the information above.
 
 # First time setup
 
-You'll notice there are 3 docker compose files. The file `docker-compose-01-base-services.yml` starts up the database and minio containers. When setting up the environment for the first time, run this compose file manually to start those services then do the following:
+You'll notice that there are 3 docker compose files. The file `docker-compose-01-base-services.yml`
+starts up the database and minio containers. When setting up the environment for the first time, run
+this compose file manually to start those services then do the following:
 
 ## Set up postgres DB's
 
@@ -157,7 +164,8 @@ In order for tus to talk to minio you need to create service accounts. To do thi
 ./workspace-init.sh start
 ```
 
-Starts the base services, describo and then the workspace. The workspace provides the edge nginx server with all of the domain proxy endpoints.
+Starts the base services, describo and then the workspace. The workspace provides the edge nginx
+server with all of the domain proxy endpoints.
 
 # Stopping the environment
 
@@ -167,3 +175,7 @@ Starts the base services, describo and then the workspace. The workspace provide
 
 ./workspace-init.sh restart
 
+# Scaling out the service with kubernetes
+
+Whilst not actually tested it should possible to scale out each of the pieces independently. Just
+pull it apart into separate compose sets.

@@ -23,6 +23,9 @@ Example configuration referenced in this document is @
 
 Architecture Schematic:
 
+
+
+
 # Define a name
 
 You need to determine the URL where this app is to be hosted before you do anything else. The config

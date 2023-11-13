@@ -1,19 +1,9 @@
 # To build the production containers:
 ```
-> ./build-production-containers {version major}.{version minor}.{version patch}
+./version-and-push.sh [minor | patch]
 ```
 
-And follow the prompts.
+This will set the version in all the relevant places of the source code (api, tasks, ui and ui-repository) and create a git tag with that version. The repo will then be pushed to github where an action will create the containers.
 
-If you choose to push the containers to github they will go to the arkisto organisation. The containers will be tagged workspace-api and workspace-ui respectively.
-
-# To build the tus container
-
-You probably don't need to do this at all. At the very least, not very often.
-
-```
-docker build -t arkisto/workspace-tusd -f Dockerfile.tus-build .
-docker login
-docker push arkisto/workspace-tusd:latest
-```
+To see the build progress go to [https://github.com/CoEDL/nyingarn-workspace/actions](https://github.com/CoEDL/nyingarn-workspace/actions)
 

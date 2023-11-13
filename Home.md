@@ -5,7 +5,7 @@ Welcome to the nyingarn-workspace wiki!
 * [Developing the application](wiki/Developing-the-application)
 * [Configuring the application](wiki/Configuring-the-application)
 * [Running the API tests](wiki/Running-the-API-tests-in-watch-mode)
-* [Building the tus container](wiki/Building-the-tus-container)
+
 
 ## For production deployments
 

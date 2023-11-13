@@ -106,15 +106,21 @@ Starts the base services and then after a brief pause, the workspace and reposit
 
 # Stopping the environment
 
+```
 ./workspace-init.sh stop
+```
 
 # Restarting the environment
 
+```
 ./workspace-init.sh restart
+```
 
 # Maintenance mode
 
 If you need to go into maintenance mode do the following:
-* dump the letsencrypt certificates to file: `docker compose -f docker-compose-dump-certs.yml up && docker compose -f docker-compose-dump-certs.yml stop && docker compose -f docker-compose-dump-certs.yml rm -f`
+* dump the letsencrypt certificates to file so they can be used by the maintenance web server:
+  * `docker compose -f docker-compose-dump-certs.yml up && docker compose -f docker-compose-dump-certs.yml stop && docker compose -f docker-compose-dump-certs.yml rm -f`
+  * Ctrl C to stop it - doesn't auto stop after dumping the certificates
 * `./workspace-init.sh mon`: turns on maintenance mode (a simple html page is displayed at each url saying the sites are in maintenance)
 * `./workspace-init.sh moff`: turn maintenance mode off and restart the application

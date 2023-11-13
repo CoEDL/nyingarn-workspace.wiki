@@ -1,22 +1,16 @@
-- [Define a name](#define-a-name)
-- [Set up Auth providers](#set-up-auth-providers)
-  - [AAF Authentication](#aaf-authentication)
-  - [Google Authentication](#google-authentication)
-- [Set up your DNS names](#set-up-your-dns-names)
-- [Get the required SSL certificates from letsencrypt](#get-the-required-ssl-certificates-from-letsencrypt)
-- [Generate dhparams.pem for nginx](#generate-dhparamspem-for-nginx)
-- [Setup the docker configuration](#setup-the-docker-configuration)
-  - [Create the .env and configuration files](#create-the-env-and-configuration-files)
-  - [Describo configuration](#describo-configuration)
-  - [Workspace configuration](#workspace-configuration)
-  - [Environment configuration](#environment-configuration)
-- [First time setup](#first-time-setup)
-  - [Set up postgres DB's](#set-up-postgres-dbs)
-  - [Set up minio service accounts](#set-up-minio-service-accounts)
-- [Starting the environment](#starting-the-environment)
-- [Stopping the environment](#stopping-the-environment)
-- [Restarting the environment](#restarting-the-environment)
-- [Scaling out the service with kubernetes](#scaling-out-the-service-with-kubernetes)
+-   [Architecture Schematic](#architecture-schematic)
+-   [Set up Auth providers](#set-up-auth-providers)
+    -   [AAF Authentication](#aaf-authentication)
+    -   [Google Authentication](#google-authentication)
+-   [Set up your DNS names](#set-up-your-dns-names)
+-   [Setup your server to run the workspace and repository](#setup-your-server-to-run-the-workspace-and-repository)
+-   [First time setup](#first-time-setup)
+    -   [Set up postgres DB's](#set-up-postgres-dbs)
+    -   [Loading describo data packs](#loading-describo-data-packs)
+-   [Starting the environment](#starting-the-environment)
+-   [Stopping the environment](#stopping-the-environment)
+-   [Restarting the environment](#restarting-the-environment)
+-   [Maintenance mode](#maintenance-mode)
 
 Example configuration referenced in this document is @
 [https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
@@ -24,7 +18,6 @@ Example configuration referenced in this document is @
 # Architecture Schematic
 
 ![Nyingarn architecture](https://github.com/CoEDL/nyingarn-workspace/assets/2639995/2cffca37-a680-40e9-b413-11a1e3dd8dcb)
-
 
 # Set up Auth providers
 
@@ -61,26 +54,31 @@ single floating IP. Adjust accordingly if this is not the case.
 
 Set up DNS records for:
 
-- workspace.nyingarn.net
-- repository.nyingarn.net
-
+-   workspace.nyingarn.net
+-   repository.nyingarn.net
 
 # Setup your server to run the workspace and repository
 
-For this example we'll assume you are setting up the workspace and repository to run from the same virtual machine, in the path `/srv/nyingarn`
+For this example we'll assume you are setting up the workspace and repository to run from the same
+virtual machine, in the path `/srv/nyingarn`
 
 -   copy `${GITHUB SOURCE CODE}/production/*` -> `/srv/nyingarn/*`
--   copy `${GITHUB SOURCE CODE}/configuration/example-configuration.json` to `/srv/nyingarn/configuration/configuration.json` and edit as required
--   copy `${GITHUB SOURCE CODE}/configuration/error-definitions.json` to `/srv/nyingarn/configuration/error-definitions.json`
+-   copy `${GITHUB SOURCE CODE}/configuration/example-configuration.json` to
+    `/srv/nyingarn/configuration/configuration.json` and edit as required
+-   copy `${GITHUB SOURCE CODE}/configuration/error-definitions.json` to
+    `/srv/nyingarn/configuration/error-definitions.json`
 -   edit the `/srv/nyingarn/.env` file - be sure to fill to replace all instances of `{SET_THIS}`
--   npm install
-
+-   npm instal
+-   copy `${GITHUB SOURCE CODE}/profiles` -> `/srv/nyingarn/profiles`. These profiles describe the
+    metadata interface for the application. You can edit these to suit your requirements - detailed
+    documentation is available at
+    [https://github.com/describo/profiles#profile-documentation](https://github.com/describo/profiles#profile-documentation).
 
 # First time setup
 
 You'll notice that there are 2 docker compose files. The file `docker-compose-01-base-services.yml`
-starts up the supporting services. When setting up the environment for the first time, run
-this compose file manually to start those services then do the following:
+starts up the supporting services. When setting up the environment for the first time, run this
+compose file manually to start those services then do the following:
 
 ## Set up postgres DB's
 
@@ -95,6 +93,15 @@ $ create database nyingarn;
 
 The postgres user is root and the password will be whatever you set in the .env file.
 
+## Loading describo data packs
+
+[Describo data packs](https://describo.github.io/data-packs/) are canned JSON-LD configuration users
+can inject into their metadata when editing items. You only need to do this once or if the data pack
+is updated (ensure the environment is running as this loads data into elastic search):
+
+```
+ node load-data-packs.js
+```
 
 # Starting the environment
 
@@ -119,8 +126,10 @@ Starts the base services and then after a brief pause, the workspace and reposit
 # Maintenance mode
 
 If you need to go into maintenance mode do the following:
-* dump the letsencrypt certificates to file so they can be used by the maintenance web server:
-  * `docker compose -f docker-compose-dump-certs.yml up && docker compose -f docker-compose-dump-certs.yml stop && docker compose -f docker-compose-dump-certs.yml rm -f`
-  * Ctrl C to stop it - doesn't auto stop after dumping the certificates
-* `./workspace-init.sh mon`: turns on maintenance mode (a simple html page is displayed at each url saying the sites are in maintenance)
-* `./workspace-init.sh moff`: turn maintenance mode off and restart the application
+
+-   dump the letsencrypt certificates to file so they can be used by the maintenance web server:
+    -   `docker compose -f docker-compose-dump-certs.yml up && docker compose -f docker-compose-dump-certs.yml stop && docker compose -f docker-compose-dump-certs.yml rm -f`
+    -   Ctrl C to stop it - doesn't auto stop after dumping the certificates
+-   `./workspace-init.sh mon`: turns on maintenance mode (a simple html page is displayed at each
+    url saying the sites are in maintenance)
+-   `./workspace-init.sh moff`: turn maintenance mode off and restart the application

@@ -10,6 +10,7 @@
 -   [Starting the environment](#starting-the-environment)
 -   [Stopping the environment](#stopping-the-environment)
 -   [Restarting the environment](#restarting-the-environment)
+-   [Updating the environment](#updating-the-environment)
 -   [Maintenance mode](#maintenance-mode)
 
 Example configuration referenced in this document is @
@@ -117,9 +118,10 @@ Starts the base services and then after a brief pause, the workspace and reposit
 ./workspace-init.sh stop
 ```
 
-# Restarting the environment
+# Updating the environment
 
 ```
+./workspace-init.sh update
 ./workspace-init.sh restart
 ```
 

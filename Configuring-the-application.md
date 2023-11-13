@@ -20,3 +20,15 @@ AmazonTextractServiceRole
 Note that AWS S3 access is still configured in the section api.services.s3. That can use these (with appropriate permissions) or it can be another set of credentials (again with appropriate permissions) - but you still need that section. 
 
 * `api.authentication[]`: an array of authentication providers and the relevant oauth information required for them to work. Each one must have 4 keys: clientId, clientSecret, redirectUri, and discover. Discover is the base path from where the well known oauth2 information is expected to be found.
+
+
+## Set up AWS SES
+
+Both the workspace and repository use AWS SES (Simple Email Service) to send emails. In order for this to work, you need to do the following in SES.
+
+* Create a google email account to use for SES. Google allows emails to be sent from SES. Other providers (like unimelb) are not so friendly.
+* Go to `Configuration/Verified Identities`
+* `Create identity`
+* Select `Email address` and then enter it into the field.
+* Define a `Configuration Set` called email-delivery-failures and then set the event destination as `Amazon SNS` with a topic containing an email address you get. When configuring the event destination, you will be asked what you want to be notified about - e.g. hard bounces, rejects and other things. Select all that make sense. 
+* 

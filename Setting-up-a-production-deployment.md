@@ -65,14 +65,16 @@ Set up DNS records for:
 - repository.nyingarn.net
 
 
-# Setup the docker configuration
+# Setup your server to run the workspace and repository
 
 For this example we'll assume you are setting up the workspace and repository to run from the same virtual machine, in the path `/srv/nyingarn`
 
--   copy `${GITHUB SOURCE CODE}/production` -> `/srv/nyingarn`
+-   copy `${GITHUB SOURCE CODE}/production/*` -> `/srv/nyingarn/*`
 -   copy `${GITHUB SOURCE CODE}/configuration/example-configuration.json` to `/srv/nyingarn/configuration/configuration.json` and edit as required
 -   copy `${GITHUB SOURCE CODE}/configuration/error-definitions.json` to `/srv/nyingarn/configuration/error-definitions.json`
 -   edit the `/srv/nyingarn/.env` file - be sure to fill to replace all instances of `{SET_THIS}`
+-   npm install
+
 
 # First time setup
 
@@ -100,8 +102,7 @@ The postgres user is root and the password will be whatever you set in the .env 
 ./workspace-init.sh start
 ```
 
-Starts the base services, describo and then the workspace. The workspace provides the edge nginx
-server with all of the domain proxy endpoints.
+Starts the base services and then after a brief pause, the workspace and repository containers.
 
 # Stopping the environment
 
@@ -111,7 +112,9 @@ server with all of the domain proxy endpoints.
 
 ./workspace-init.sh restart
 
-# Scaling out the service with kubernetes
+# Maintenance mode
 
-Whilst not actually tested it should possible to scale out each of the pieces independently. Just
-pull it apart into separate compose sets.
+If you need to go into maintenance mode do the following:
+* dump the letsencrypt certificates to file: `docker compose -f docker-compose-dump-certs.yml up && docker compose -f docker-compose-dump-certs.yml stop && docker compose -f docker-compose-dump-certs.yml rm -f`
+* `./workspace-init.sh mon`: turns on maintenance mode (a simple html page is displayed at each url saying the sites are in maintenance)
+* `./workspace-init.sh moff`: turn maintenance mode off and restart the application

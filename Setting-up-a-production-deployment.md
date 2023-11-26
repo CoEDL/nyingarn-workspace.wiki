@@ -17,8 +17,7 @@ Example configuration referenced in this document is @
 [https://github.com/CoEDL/nyingarn-workspace/tree/master/production](https://github.com/CoEDL/nyingarn-workspace/tree/master/production).
 
 # Architecture Schematic
-
-![Nyingarn architecture](https://github.com/CoEDL/nyingarn-workspace/assets/2639995/2cffca37-a680-40e9-b413-11a1e3dd8dcb)
+![Nyingarn architecture](https://github.com/CoEDL/nyingarn-workspace/assets/2639995/b662f456-48ed-461e-8f50-4e7be8529eac)
 
 # Set up Auth providers
 

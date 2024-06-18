@@ -67,7 +67,7 @@ virtual machine, in the path `/srv/nyingarn`
     `/srv/nyingarn/configuration/configuration.json` and edit as required
 -   copy `${GITHUB SOURCE CODE}/configuration/error-definitions.json` to
     `/srv/nyingarn/configuration/error-definitions.json`
--   edit the `/srv/nyingarn/.env` file - be sure to fill to replace all instances of `{SET_THIS}`
+-   `cp /srv/nyingarn/env /srv/nyingarn/.env` and edit `/srv/nyingarn/.env` file - be sure to fill to replace all instances of `{SET_THIS}`
 -   npm instal
 -   copy `${GITHUB SOURCE CODE}/profiles` -> `/srv/nyingarn/profiles`. These profiles describe the
     metadata interface for the application. You can edit these to suit your requirements - detailed

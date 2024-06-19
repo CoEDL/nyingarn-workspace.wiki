@@ -85,9 +85,9 @@ compose file manually to start those services then do the following:
 Exec into the db container and connect to the postgres service to setup the required databases.
 
 ```
-> docker exec it ${container id} bash
+> docker exec -it nyingarn-workspace_db-1 sh
 > psql postgres
-$ create database nyingarn;
+postgres=# create database nyingarn;
 >
 ```
 

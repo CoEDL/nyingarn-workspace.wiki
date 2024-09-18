@@ -126,7 +126,7 @@ Starts the base services and then after a brief pause, the workspace and reposit
 
 Before you run an update, you probably want to remove any old containers (`docker images` shows containers with TAG `none`) with:
 ```
-docker rmi $(dim | grep none | awk '{print $3}')
+docker rmi $(docker images | grep none | awk '{print $3}')
 ``` 
 
 Then, after you do the upgrade if it has gone pear shaped, just set the `latest` tag on the old set of containers and restart the application. 

@@ -80,6 +80,10 @@ You'll notice that there are 2 docker compose files. The file `docker-compose-01
 starts up the supporting services. When setting up the environment for the first time, run this
 compose file manually to start those services then do the following:
 
+## Create a bucket in your object storage (S3/Minio)
+
+A single bucket is used for both workspace and repository data (though they are separated into two logical subdirectories). The name should match **both** `api.services.s3.bucket` in the configuration JSON **and** `S3_BUCKET` in your envvars. The `S3_*` envvars are only used in the `tus/post-finish` script, the Javascript code only uses the configuration JSON.
+
 ## Set up postgres DB's
 
 Exec into the db container and connect to the postgres service to setup the required databases.
